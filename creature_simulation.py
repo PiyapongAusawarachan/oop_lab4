@@ -59,7 +59,30 @@ class SwimmingCreature(Creature):
         if target.hp < 0:
             target.hp = 0
         print(f"{target.name} HP is now {target.hp}")
+        
+class FireCreature(Creature):
+    def __init__(self, name, hp, attack_power):
+        super().__init__(name, hp, attack_power)
+        self.fire_level = 0
+    
+    def emit_fire(self, new_fire_level):
+        if 0 <= new_fire_level <= 100:
+            self.fire_level += new_fire_level
+        else:
+            return self.fire_level
+        
+    def Override_attack(self, target):
+        if not self.is_alive():
+            print(f"{self.name} cannot attack because it is defeated.")
+            return
 
+        print(f"{self.name} swoops down from altitude {self.fire_level}!")
+        print(f"{self.name} performs an aerial attack on {target.name} for {self.attack_power} damage!")
+        target.hp -= self.attack_power + self.fire_level
+        if target.hp < 0:
+            target.hp = 0
+        print(f"{target.name} HP is now {target.hp}")
+        
 if __name__ == "__main__":
     print("=== Creature Class Tests ===\n")
 
@@ -120,7 +143,8 @@ if __name__ == "__main__":
     hawk.attack(dummy)
     print(f"Dummy HP should be 32 → Actual: {dummy.hp}")
     dummy.attack(hawk)
-    print()    print("=== Tests Completed ===")
+    print()    
+    print("=== Tests Completed ===")
     print()
 
     print("=== SwimmingCreature Tests ===\n")
@@ -133,4 +157,56 @@ if __name__ == "__main__":
     print(f"Dummy HP should be 33 → Actual: {dummy.hp}")
     print()
     print("=== Tests Completed ===")
+    print()
+    
+
+    print("=== FireCreature Tests ===\n")
+
+    # Test 1: Initialization + Fire Level
+    fire = FireCreature("Ifrit", 80, 12)
+    print("Test 1: Initial Fire Level")
+    print(f"Fire level should be 0 → Actual: {fire.fire_level}")
+    print()
+
+    # Test 2: emit_fire increases fire_level correctly
+    print("Test 2: Emit fire twice")
+    fire.emit_fire(20)   # fire_level = 20
+    fire.emit_fire(30)   # fire_level = 50
+    print(f"Fire level should be 50 → Actual: {fire.fire_level}")
+    print()
+
+    # Test 3: emit_fire with out-of-range value
+    print("Test 3: Emit fire out of range (should not change)")
+    before = fire.fire_level
+    returned = fire.emit_fire(150)  # invalid
+    print(f"Return value should be {before} → Actual: {returned}")
+    print(f"Fire level should remain {before} → Actual: {fire.fire_level}")
+    print()
+
+    # Test 4: Override_attack should deal attack + fire_level damage
+    print("Test 4: Override attack damage calculation")
+    dummy = Creature("Target Dummy", 100, 0)
+    fire.Override_attack(dummy)
+    expected_hp = 100 - (12 + fire.fire_level)
+    print(f"Dummy HP should be {expected_hp} → Actual: {dummy.hp}")
+    print()
+
+    # Test 5: HP cannot go below zero
+    print("Test 5: Overkill attack should set HP to 0")
+    big_fire = FireCreature("MegaFlare", 50, 40)
+    big_fire.emit_fire(100)  # fire_level = 100
+    target = Creature("Small Target", 30, 0)
+    big_fire.Override_attack(target)
+    print(f"Target HP should be 0 → Actual: {target.hp}")
+    print()
+
+    # Test 6: Dead FireCreature cannot attack
+    print("Test 6: Dead creature cannot attack")
+    dead_fire = FireCreature("Burnt Out", 0, 50)
+    dummy2 = Creature("Training Dummy", 60, 0)
+    dead_fire.Override_attack(dummy2)
+    print(f"Dummy HP should remain 60 → Actual: {dummy2.hp}")
+    print()
+
+    print("=== FireCreature Tests Completed ===")
     print()
